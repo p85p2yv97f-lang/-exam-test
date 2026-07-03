@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>期末精神状态测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 640px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ========== 开始页 ========== */
+        #start-page {
+            text-align: center;
+        }
+
+        #start-page h1 {
+            font-size: 36px;
+            color: #fff;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        #start-page .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .emoji-grid {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            font-size: 40px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+            border: none;
+            padding: 16px 56px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(245, 87, 108, 0.5);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        .footer-note {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 13px;
+            margin-top: 24px;
+        }
+
+        /* ========== 答题页 ========== */
+        #quiz-page {
+            display: none;
+        }
+
+        .progress-bar-wrapper {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-bottom: 32px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .question-number {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 28px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 16px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.25s;
+            line-height: 1.4;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(4px);
+        }
+
+        .option-btn.selected {
+            background: rgba(240, 147, 251, 0.2);
+            border-color: #f093fb;
+            box-shadow: 0 0 20px rgba(240, 147, 251, 0.15);
+        }
+
+        /* ========== 结果页 ========== */
+        #result-page {
+            display: none;
+            text-align: center;
+        }
+
+        .result-emoji {
+            font-size: 72px;
+            margin-bottom: 12px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .result-title {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .result-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 18px;
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .result-desc {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 32px;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .retake-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 14px 32px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .retake-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .share-btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(245, 87, 108, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .result-footer {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 12px;
+            margin-top: 24px;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 500px) {
+            .container {
+                padding: 24px 20px;
+            }
+            #start-page h1 {
+                font-size: 26px;
+            }
+            .question-text {
+                font-size: 18px;
+            }
+            .option-btn {
+                font-size: 15px;
+                padding: 14px 16px;
+            }
+            .result-emoji {
+                font-size: 56px;
+            }
+            .result-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+    <!-- ====== 开始页 ====== -->
+    <div id="start-page">
+        <div class="emoji-grid">
+            😫 🛌 ☕ 😎 🏃 🙏 📱
+        </div>
+        <h1>期末精神状态测试</h1>
+        <p class="subtitle">6道题测出你在期末周的真实精神状态</p>
+        <button class="start-btn" onclick="startQuiz()">开始测试</button>
+        <p class="footer-note">仅供娱乐 · 如有雷同，那你真惨</p>
+    </div>
+
+    <!-- ====== 答题页 ====== -->
+    <div id="quiz-page">
+        <div class="progress-bar-wrapper">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="question-number" id="question-number"></div>
+        <div class="question-text" id="question-text"></div>
+        <div class="options" id="options"></div>
+    </div>
+
+    <!-- ====== 结果页 ====== -->
+    <div id="result-page">
+        <div class="result-emoji" id="result-emoji"></div>
+        <div class="result-title" id="result-title"></div>
+        <div class="result-badge" id="result-badge"></div>
+        <div class="result-desc" id="result-desc"></div>
+        <div class="btn-group">
+            <button class="retake-btn" onclick="resetQuiz()">↻ 再测一次</button>
+            <button class="share-btn" onclick="shareResult()">📤 分享结果</button>
+        </div>
+        <p class="result-footer">测着玩的，别当真 😉</p>
+    </div>
+
+</div>
+
+<script>
+    // ============================================================
+    // 题目数据 ———— 你想改内容直接改这里！
+    // ============================================================
+    const questions = [
+        {
+            q: '考试前一周，你的书还是崭新的，你第一个反应是？',
+            options: [
+                { text: '慌了，赶紧开始通宵', type: 'panic' },
+                { text: '反正也来不及了，先刷会手机冷静一下', type: 'schlomo' },
+                { text: '按计划每天复习，稳得很', type: 'chill' },
+                { text: '已经学完开始刷题了，甚至有点想上考场', type: 'coffee' },
+            ]
+        },
+        {
+            q: '复习的时候手机响了，你会？',
+            options: [
+                { text: '看一眼就放下，然后两小时过去了', type: 'schlomo' },
+                { text: '直接关机扔旁边，跟课本同归于尽', type: 'coffee' },
+                { text: '根本不看，手机是什么我不认识', type: 'chill' },
+                { text: '"太好了终于有个理由停下来歇会儿"', type: 'laidback' },
+            ]
+        },
+        {
+            q: '遇到一个怎么也看不懂的知识点，你通常？',
+            options: [
+                { text: '跳过，反正不一定考', type: 'laidback' },
+                { text: '疯狂查资料，不搞懂不睡觉', type: 'coffee' },
+                { text: '拍照发朋友圈吐槽，求安慰', type: 'panic' },
+                { text: '闭上眼睛，相信明天醒来自然就懂了', type: 'mystic' },
+            ]
+        },
+        {
+            q: '走进考场的那一刻，你脑子里在想什么？',
+            options: [
+                { text: '"完了完了完了完了"', type: 'panic' },
+                { text: '"玄不改非，氪不改命，阿弥陀佛"', type: 'mystic' },
+                { text: '"终于可以考完去嗨了"', type: 'laidback' },
+                { text: '"题目应该都在我复习范围内"', type: 'chill' },
+            ]
+        },
+        {
+            q: '考完出来，有人要跟你对答案，你？',
+            options: [
+                { text: '"别跟我提答案，我什么都不记得了"', type: 'panic' },
+                { text: '冷静报出每道题的答案', type: 'chill' },
+                { text: '"我多选题全选的C，你呢？"', type: 'lastmin' },
+                { text: '"我先转发个锦鲤再说成绩的事"', type: 'mystic' },
+            ]
+        },
+        {
+            q: '用一个词形容你的期末周，你会选？',
+            options: [
+                { text: '抓狂 😫', type: 'panic' },
+                { text: '随缘 🛌', type: 'laidback' },
+                { text: '亢奋 ☕', type: 'coffee' },
+                { text: '淡定 😎', type: 'chill' },
+                { text: '刺激 🏃', type: 'lastmin' },
+                { text: '玄学 🙏', type: 'mystic' },
+                { text: '分裂 📱', type: 'schlomo' },
+            ]
+        },
+    ];
+
+    // ============================================================
+    // 结果数据 ———— 你想改解释直接改这里！
+    // ============================================================
+    const results = {
+        panic: {
+            emoji: '😫',
+            title: '崩溃型',
+            badge: '精神状态：已裂开',
+            desc: '你的期末周关键词是"崩溃"。从翻开课本的第一秒开始，你就在"来得及"和"完蛋了"之间反复横跳。你可能会对着天花板发呆，也可能会突然爆笑——总之你的精神状态就像一根拉到极限的橡皮筋。但好消息是：崩溃完，你还是会上考场的。'
+        },
+        laidback: {
+            emoji: '🛌',
+            title: '摆烂型',
+            badge: '精神状态：无所谓',
+            desc: '你的期末周关键词是"随缘"。你深刻理解一个道理：复习不会让你及格，但摆烂能让你快乐。你把"明年再说"挂在嘴边，看似不在乎，但其实心里还是有点慌的——只不过那份慌被你的被窝封印了。'
+        },
+        coffee: {
+            emoji: '☕',
+            title: '咖啡战神型',
+            badge: '精神状态：亢奋',
+            desc: '你的期末周关键词是"战斗"。每天三杯美式起步，心跳加速，手微微颤抖，但脑子转得飞快。你是那种"学不死就往死里学"的人。但说真的——考完试记得睡个觉，你的心脏也是需要放假的。'
+        },
+        chill: {
+            emoji: '😎',
+            title: '稳如老狗型',
+            badge: '精神状态：毫无波澜',
+            desc: '你的期末周关键词是"从容"。因为平时该学的都学了，期末对你来说不过是走个过场。你甚至有点不理解周围的人在慌什么。你是朋友眼中的"人形镇定剂"，也是老师最喜欢的那种学生。不过……你也因此错失了"预习一整本书"的刺激感。'
+        },
+        lastmin: {
+            emoji: '🏃',
+            title: '临时抱佛脚型',
+            badge: '精神状态：在创造奇迹',
+            desc: '你的期末周关键词是"极限操作"。你是那种能在24小时内学完一学期内容的人。你深知deadline才是第一生产力。每次都说"下次一定提前复习"，但每次都在创造新的奇迹。你的大脑在高压下的运转速度，连你自己都害怕。'
+        },
+        mystic: {
+            emoji: '🙏',
+            title: '玄学求过型',
+            badge: '精神状态：在跟宇宙对话',
+            desc: '你的期末周关键词是"玄学"。你的复习工具包括但不限于：锦鲤表情包、孔子像、红色笔芯（好运）、特定颜色的衣服。你相信宇宙的能量、星座的指引、以及转发这条锦鲤带来的好运。你复习了，但不多；你努力了，但主要是努力地求神拜佛。'
+        },
+        schlomo: {
+            emoji: '📱',
+            title: '薛定谔的学习型',
+            badge: '精神状态：在量子叠加态中挣扎',
+            desc: '你的期末周关键词是"薛定谔"。你同时处于"在学习"和"在玩手机"的叠加态中——不看你的屏幕，谁也不知道你此刻到底在干嘛。你学五分钟、玩半小时、再愧疚五分钟、再玩一小时。你也不确定自己到底学了没有，但手机电量是肯定没了的。你的复习主打一个"精神参与了"。'
+        }
+    };
+
+    let currentQuestion = 0;
+    let scores = {};
+
+    function startQuiz() {
+        document.getElementById('start-page').style.display = 'none';
+        document.getElementById('quiz-page').style.display = 'block';
+        document.getElementById('result-page').style.display = 'none';
+        currentQuestion = 0;
+        scores = {};
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById('question-number').textContent = `第 ${currentQuestion + 1} / ${questions.length} 题`;
+        document.getElementById('question-text').textContent = q.q;
+
+        // 更新进度条
+        document.getElementById('progress-bar').style.width = `${(currentQuestion / questions.length) * 100}%`;
+
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = '';
+
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt.text;
+            btn.onclick = () => selectOption(opt.type, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(type, btn) {
+        // 记录分数
+        if (!scores[type]) scores[type] = 0;
+        scores[type]++;
+
+        // 高亮选中
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+
+        // 下一题
+        setTimeout(() => {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }, 350);
+    }
+
+    function showResult() {
+        document.getElementById('quiz-page').style.display = 'none';
+        document.getElementById('result-page').style.display = 'block';
+
+        // 找出最高分类型
+        let maxType = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        const result = results[maxType];
+
+        document.getElementById('result-emoji').textContent = result.emoji;
+        document.getElementById('result-title').textContent = result.title;
+        document.getElementById('result-badge').textContent = result.badge;
+        document.getElementById('result-desc').textContent = result.desc;
+    }
+
+    function resetQuiz() {
+        startQuiz();
+    }
+
+    function shareResult() {
+        const title = document.getElementById('result-title').textContent;
+        const emoji = document.getElementById('result-emoji').textContent;
+        const text = `我测出来是${emoji}${title}！你的期末精神状态是啥？来试试👇`;
+        if (navigator.share) {
+            navigator.share({ title: '期末精神状态测试', text });
+        } else {
+            // 复制到剪贴板
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板，快去分享吧！');
+            }).catch(() => {
+                alert('复制失败，请手动复制：' + text);
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
